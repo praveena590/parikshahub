@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.parikshahub</groupId>
+    <artifactId>parikshahub-parent</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <name>ParikshaHub Parent</name>
+    <description>Parent POM for all ParikshaHub backend modules</description>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.3.5</version>
+        <relativePath/>
+    </parent>
+
+    <properties>
+        <java.version>21</java.version>
+        <maven.compiler.source>21</maven.compiler.source>
+        <maven.compiler.target>21</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <modules>
+        <module>backend/common-lib</module>
+        <module>backend/application-service</module>
+        <module>backend/allocation-service</module>
+        <module>backend/scoring-results-service</module>
+        <module>backend/notify-service</module>
+        <module>backend/simulators</module>
+        <!-- The single deployable: aggregates all of the above into one
+             Spring Boot app with one main() and one port. -->
+        <module>backend/backend-app</module>
+    </modules>
+
+</project>

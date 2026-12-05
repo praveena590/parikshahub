@@ -1,0 +1,53 @@
+.department-portal {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: var(--spacing-lg);
+}
+
+.department-portal__card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--spacing-md);
+  margin-bottom: var(--spacing-md);
+}
+
+.department-portal__card form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  align-items: flex-start;
+  width: 100%;
+}
+
+.department-portal__card label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--color-text-muted);
+  width: 100%;
+}
+
+.department-portal__textarea {
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  padding: 6px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  width: 100%;
+}
+
+.department-portal__success {
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+.department-portal__error {
+  color: var(--color-danger);
+}
+
+.department-portal__hint {
+  color: var(--color-text-muted);
+  font-style: italic;
+}

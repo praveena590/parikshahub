@@ -1,0 +1,94 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: parikshahub-postgres
+    environment:
+      POSTGRES_USER: pariksha
+      POSTGRES_PASSWORD: pariksha_secret
+      POSTGRES_DB: parikshahub
+    ports:
+      # Host port 5432 is just for connecting a local psql/GUI client -
+      # every service inside this compose network reaches Postgres via the
+      # "postgres" hostname on its normal port 5432 regardless of this
+      # mapping. Using 15432 here to avoid clashing with a Postgres
+      # instance already running on the host machine.
+      - "15432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pariksha -d parikshahub"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  minio:
+    image: minio/minio:latest
+    container_name: parikshahub-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: pariksha
+      MINIO_ROOT_PASSWORD: pariksha_secret
+    ports:
+      - "9000:9000"     # S3 API
+      - "9001:9001"     # Web console: http://localhost:9001
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  minio-init:
+    image: minio/mc:latest
+    container_name: parikshahub-minio-init
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c "
+      mc alias set local http://minio:9000 pariksha pariksha_secret;
+      mc mb --ignore-existing local/parikshahub;
+      exit 0;
+      "
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/backend-app/Dockerfile
+    container_name: parikshahub-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    environment:
+      # No ?currentSchema=... - every repository already schema-qualifies
+      # its own tables, so one connection works across every domain
+      # (app/alloc/scoring/results/notify) now that they all run in this
+      # one process.
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/parikshahub
+      SPRING_DATASOURCE_USERNAME: pariksha
+      SPRING_DATASOURCE_PASSWORD: pariksha_secret
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ACCESS_KEY: pariksha
+      MINIO_SECRET_KEY: pariksha_secret
+      MINIO_BUCKET: parikshahub
+      # The SMS/WhatsApp simulator endpoints now live in this same process.
+      SMS_GATEWAY_URL: http://localhost:8085/sms/send
+      WHATSAPP_GATEWAY_URL: http://localhost:8085/whatsapp/send
+    ports:
+      - "8085:8085"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: parikshahub-frontend
+    ports:
+      - "4173:4173"
+
+volumes:
+  pg_data:
+  minio_data:

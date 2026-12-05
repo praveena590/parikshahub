@@ -1,0 +1,32 @@
+server:
+  port: 8085
+
+spring:
+  application:
+    name: backend-app
+  datasource:
+    # No ?currentSchema=... here on purpose: every repository already
+    # schema-qualifies its own tables (app.*, alloc.*, scoring.*, results.*,
+    # notify.*), so a single connection with no fixed default schema works
+    # for all of them.
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/parikshahub}
+    username: ${SPRING_DATASOURCE_USERNAME:pariksha}
+    password: ${SPRING_DATASOURCE_PASSWORD:pariksha_secret}
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
+
+broker:
+  poll-interval-ms: 1000
+
+minio:
+  endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
+  access-key: ${MINIO_ACCESS_KEY:pariksha}
+  secret-key: ${MINIO_SECRET_KEY:pariksha_secret}
+  bucket: ${MINIO_BUCKET:parikshahub}
+
+sms:
+  gateway-url: ${SMS_GATEWAY_URL:http://localhost:8085/sms/send}
+whatsapp:
+  gateway-url: ${WHATSAPP_GATEWAY_URL:http://localhost:8085/whatsapp/send}

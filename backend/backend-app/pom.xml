@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.parikshahub</groupId>
+        <artifactId>parikshahub-parent</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+        <relativePath>../../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>backend-app</artifactId>
+    <packaging>jar</packaging>
+    <name>backend-app</name>
+    <description>
+        The single deployable backend process: aggregates application-service,
+        allocation-service, scoring-results-service, notify-service and
+        simulators (each a plain library module - see their own poms) into
+        one Spring Boot application with one main() and one port. This is
+        possible without any code changes to those modules because every one
+        of their repositories already schema-qualifies its SQL (app.*,
+        alloc.*, scoring.*, results.*, notify.*) rather than relying on a
+        per-service "current schema" connection setting.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.parikshahub</groupId>
+            <artifactId>common-lib</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.parikshahub</groupId>
+            <artifactId>application-service</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.parikshahub</groupId>
+            <artifactId>allocation-service</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.parikshahub</groupId>
+            <artifactId>scoring-results-service</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.parikshahub</groupId>
+            <artifactId>notify-service</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.parikshahub</groupId>
+            <artifactId>simulators</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- The only spring-boot-maven-plugin in the whole backend -
+                 this is the one module that produces an executable jar. -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>
